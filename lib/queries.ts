@@ -77,6 +77,7 @@ function escapeRegex(term: string): string {
 }
 
 function numeric(value: string | null | undefined, fallback: number): number {
+  if (value === null || value === undefined || value === "") return fallback;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;
 }
