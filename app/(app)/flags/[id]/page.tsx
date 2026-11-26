@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ToggleButton } from "@/components/ToggleButton";
+import { RuleEditor } from "@/components/RuleEditor";
+import { RolloutEditor } from "@/components/RolloutEditor";
 import {
   PageHeader,
   Panel,
@@ -75,6 +77,21 @@ export default async function FlagDetailPage({
           ))}
         </div>
       </Panel>
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-2">
+        <Panel>
+          <PanelHeading
+            title="Targeting rules"
+            hint={`${flag.rules.filter((rule) => rule.enabled).length} active rule(s), evaluated in order`}
+          />
+          <RuleEditor flagId={flag.id} rules={flag.rules} variations={flag.variations} />
+        </Panel>
+
+        <Panel>
+          <PanelHeading title="Percentage rollout" hint="Consistent bucketing per user" />
+          <RolloutEditor flagId={flag.id} rollout={flag.rollout} variations={flag.variations} />
+        </Panel>
+      </div>
     </>
   );
 }

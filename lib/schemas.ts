@@ -37,7 +37,7 @@ const variationSchema = z.object({
   value: z.unknown(),
 });
 
-const ruleSchema = z.object({
+export const ruleSchema = z.object({
   id: z.string().optional(),
   attribute: z.enum(["email", "country", "plan"]),
   operator: z.enum(["equals", "notEquals", "in", "contains"]),
