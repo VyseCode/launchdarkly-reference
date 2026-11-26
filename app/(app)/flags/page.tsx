@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/PageSkeleton";
 import { ToggleButton } from "@/components/ToggleButton";
 import {
   EmptyState,
@@ -33,20 +35,7 @@ export default async function FlagsPage({
   const order = str(params.order) || "desc";
   const page = str(params.page) || "1";
 
-  const [result, projects] = await Promise.all([
-    listFlags(userId, { q, status, type, projectId, sort, order, page, limit: "10" }),
-    listProjects(userId, { limit: "50" }),
-  ]);
-
-  const queryFor = (changes: Record<string, string>) => {
-    const next = new URLSearchParams();
-    const values = { q, status, type, projectId, sort, order, ...changes };
-    for (const [key, value] of Object.entries(values)) {
-      if (value) next.set(key, value);
-    }
-    const query = next.toString();
-    return query ? `?${query}` : "";
-  };
+  const projects = await listProjects(userId, { limit: "50" });
 
   return (
     <>
@@ -103,6 +92,49 @@ export default async function FlagsPage({
         </button>
       </form>
 
+      <Suspense fallback={<PageSkeleton />}>
+        <FlagsContent
+          userId={userId}
+          filters={{ q, status, type, projectId, sort, order, page }}
+        />
+      </Suspense>
+    </>
+  );
+}
+
+type Filters = {
+  q: string;
+  status: string;
+  type: string;
+  projectId: string;
+  sort: string;
+  order: string;
+  page: string;
+};
+
+async function FlagsContent({
+  userId,
+  filters,
+}: {
+  userId: string;
+  filters: Filters;
+}) {
+  const { q, status, type, projectId, sort, order, page } = filters;
+  const result = await listFlags(userId, {
+    q, status, type, projectId, sort, order, page, limit: "10",
+  });
+  const queryFor = (changes: Record<string, string>) => {
+    const next = new URLSearchParams();
+    const values = { q, status, type, projectId, sort, order, ...changes };
+    for (const [key, value] of Object.entries(values)) {
+      if (value) next.set(key, value);
+    }
+    const query = next.toString();
+    return query ? `?${query}` : "";
+  };
+
+  return (
+    <>
       <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-[#7b8881]">
         <span><strong className="text-[#35423c]">{result.total}</strong> flags</span>
         {order === "asc" ? (

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/PageSkeleton";
 import { ProjectCreator } from "@/components/ProjectCreator";
 import { EmptyState, PageHeader, Panel, Pagination, SecondaryLink } from "@/components/ui";
 import { ArrowUpRightIcon, SearchIcon } from "@/components/Icons";
@@ -14,10 +16,6 @@ export default async function ProjectsPage({
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q : "";
   const page = typeof params.page === "string" ? params.page : "1";
-  const result = await listProjects(userId, { q, page, limit: "10" });
-
-  const hrefFor = (target: number) =>
-    `/projects?page=${target}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
 
   return (
     <>
@@ -48,6 +46,27 @@ export default async function ProjectsPage({
         </button>
       </form>
 
+      <Suspense fallback={<PageSkeleton />}>
+        <ProjectsContent userId={userId} q={q} page={page} />
+      </Suspense>
+    </>
+  );
+}
+
+async function ProjectsContent({
+  userId,
+  q,
+  page,
+}: {
+  userId: string;
+  q: string;
+  page: string;
+}) {
+  const result = await listProjects(userId, { q, page, limit: "10" });
+  const hrefFor = (target: number) =>
+    `/projects?page=${target}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
+
+  return (
       <Panel>
         {result.items.length === 0 ? (
           <EmptyState
@@ -96,6 +115,5 @@ export default async function ProjectsPage({
         )}
         <Pagination page={result.page} pages={result.pages} hrefFor={hrefFor} />
       </Panel>
-    </>
   );
 }
