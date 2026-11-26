@@ -80,9 +80,9 @@ export function resolveVariation(
     }
   }
 
-  if (flag.rollout.enabled && flag.rollout.percentage > 0) {
+  if (flag.rollout.enabled) {
     const bucket = bucketFor(flag.key, user.key);
-    if (bucket < flag.rollout.percentage) {
+    if (flag.rollout.percentage > 0 && bucket < flag.rollout.percentage) {
       return { variationIndex: flag.rollout.variationIndex, reason: "rollout" };
     }
     return { variationIndex: flag.defaultVariationIndex, reason: "rollout-fallthrough" };

@@ -426,6 +426,23 @@ export async function getDashboardStats(userId: string): Promise<DashboardDTO> {
   };
 }
 
+export async function allEnvironments(
+  userId: string,
+): Promise<Array<{ sdkKey: string; name: string; label: string; projectName: string }>> {
+  const allowed = await accessibleProjectIds(userId);
+  const [projects, environments] = await Promise.all([
+    Project.find({ _id: { $in: allowed } }).select("name").lean(),
+    Environment.find({ project: { $in: allowed } }).sort({ name: 1 }).lean(),
+  ]);
+  const names = new Map(projects.map((project) => [project._id.toString(), project.name]));
+  return environments.map((environment) => ({
+    sdkKey: environment.sdkKey,
+    name: environment.name,
+    label: environment.label ?? "",
+    projectName: names.get(environment.project.toString()) ?? "",
+  }));
+}
+
 export async function projectSummary(
   userId: string,
   projectId: string,

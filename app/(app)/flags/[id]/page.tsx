@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ToggleButton } from "@/components/ToggleButton";
 import { RuleEditor } from "@/components/RuleEditor";
 import { RolloutEditor } from "@/components/RolloutEditor";
+import { StatsPanel } from "@/components/StatsPanel";
 import {
   PageHeader,
   Panel,
@@ -91,6 +92,10 @@ export default async function FlagDetailPage({
           <PanelHeading title="Percentage rollout" hint="Consistent bucketing per user" />
           <RolloutEditor flagId={flag.id} rollout={flag.rollout} variations={flag.variations} />
         </Panel>
+      </div>
+
+      <div className="mt-5">
+        <StatsPanel userId={userId} flagId={flag.id} variations={flag.variations} />
       </div>
     </>
   );
